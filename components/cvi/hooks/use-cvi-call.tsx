@@ -1,36 +1,42 @@
-import { useCallback } from 'react';
-import { useDailyContext } from '../components/cvi-provider';
-import Daily from '@daily-co/react-native-daily-js';
+import Daily from "@daily-co/react-native-daily-js";
+import { useCallback, useEffect, useRef } from "react";
+import { useDailyContext } from "../components/cvi-provider";
 
 export const useCVICall = (): {
-  joinCall: (props: { url: string }) => Promise<void>;
-  leaveCall: () => Promise<void>;
+	joinCall: (props: { url: string }) => Promise<void>;
+	leaveCall: () => Promise<void>;
 } => {
-  const { callObject, setCallObject } = useDailyContext();
+	const { callObject, setCallObject } = useDailyContext();
+	const callObjectRef = useRef(callObject);
 
-  const joinCall = useCallback(
-    async ({ url }: { url: string }) => {
-      if (callObject) {
-        await callObject.destroy();
-      }
+	// Keep ref in sync with state
+	useEffect(() => {
+		callObjectRef.current = callObject;
+	}, [callObject]);
 
-      const newCallObject = Daily.createCallObject();
-      setCallObject(newCallObject);
+	const joinCall = useCallback(
+		async ({ url }: { url: string }) => {
+			if (callObjectRef.current) {
+				await callObjectRef.current.destroy();
+			}
 
-      await newCallObject.join({
-        url: url,
-      });
-    },
-    [callObject, setCallObject]
-  );
+			const newCallObject = Daily.createCallObject();
+			setCallObject(newCallObject);
 
-  const leaveCall = useCallback(async () => {
-    if (callObject) {
-      await callObject.leave();
-      await callObject.destroy();
-      setCallObject(null);
-    }
-  }, [callObject, setCallObject]);
+			await newCallObject.join({
+				url: url,
+			});
+		},
+		[setCallObject]
+	);
 
-  return { joinCall, leaveCall };
+	const leaveCall = useCallback(async () => {
+		if (callObjectRef.current) {
+			await callObjectRef.current.leave();
+			await callObjectRef.current.destroy();
+			setCallObject(null);
+		}
+	}, [setCallObject]);
+
+	return { joinCall, leaveCall };
 };

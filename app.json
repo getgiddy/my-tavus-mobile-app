@@ -17,8 +17,10 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "This app needs camera access for video calls.",
-        "NSMicrophoneUsageDescription": "This app needs microphone access for voice calls."
-      }
+        "NSMicrophoneUsageDescription": "This app needs microphone access for voice calls.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "bundleIdentifier": "com.anonymous.mytavusmobileapp"
     },
     "android": {
       "adaptiveIcon": {
@@ -30,8 +32,12 @@
       "permissions": [
         "CAMERA",
         "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS",
+        "CAMERA",
+        "RECORD_AUDIO",
         "MODIFY_AUDIO_SETTINGS"
-      ]
+      ],
+      "package": "com.anonymous.mytavusmobileapp"
     },
     "web": {
       "bundler": "metro",
@@ -43,6 +49,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "d6af491e-a290-476d-bb71-813312e6572c"
+      }
+    },
+    "owner": "elevateadm"
   }
 }
