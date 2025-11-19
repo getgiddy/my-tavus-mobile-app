@@ -1,61 +1,70 @@
 {
-  "expo": {
-    "name": "my-tavus-mobile-app",
-    "slug": "my-tavus-mobile-app",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "mytavusmobileapp",
-    "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "ios": {
-      "supportsTablet": true,
-      "infoPlist": {
-        "NSCameraUsageDescription": "This app needs camera access for video calls.",
-        "NSMicrophoneUsageDescription": "This app needs microphone access for voice calls.",
-        "ITSAppUsesNonExemptEncryption": false
-      },
-      "bundleIdentifier": "com.anonymous.mytavusmobileapp"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "CAMERA",
-        "RECORD_AUDIO",
-        "MODIFY_AUDIO_SETTINGS",
-        "CAMERA",
-        "RECORD_AUDIO",
-        "MODIFY_AUDIO_SETTINGS"
-      ],
-      "package": "com.anonymous.mytavusmobileapp"
-    },
-    "web": {
-      "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
-    },
-    "plugins": [
-      "expo-router"
-    ],
-    "experiments": {
-      "typedRoutes": true
-    },
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "d6af491e-a290-476d-bb71-813312e6572c"
-      }
-    },
-    "owner": "elevateadm"
-  }
+	"expo": {
+		"name": "my-tavus-mobile-app",
+		"slug": "my-tavus-mobile-app",
+		"version": "1.0.0",
+		"orientation": "portrait",
+		"icon": "./assets/images/icon.png",
+		"scheme": "mytavusmobileapp",
+		"userInterfaceStyle": "automatic",
+		"newArchEnabled": true,
+		"splash": {
+			"image": "./assets/images/splash-icon.png",
+			"resizeMode": "contain",
+			"backgroundColor": "#ffffff"
+		},
+		"ios": {
+			"supportsTablet": true,
+			"infoPlist": {
+				"NSCameraUsageDescription": "This app needs camera access for video calls.",
+				"NSMicrophoneUsageDescription": "This app needs microphone access for voice calls.",
+				"ITSAppUsesNonExemptEncryption": false,
+				"UIBackgroundModes": ["voip"]
+			},
+			"bundleIdentifier": "com.anonymous.mytavusmobileapp"
+		},
+		"android": {
+			"adaptiveIcon": {
+				"foregroundImage": "./assets/images/adaptive-icon.png",
+				"backgroundColor": "#ffffff"
+			},
+			"edgeToEdgeEnabled": true,
+			"predictiveBackGestureEnabled": false,
+			"permissions": [
+				"CAMERA",
+				"RECORD_AUDIO",
+				"MODIFY_AUDIO_SETTINGS",
+				"CAMERA",
+				"RECORD_AUDIO",
+				"MODIFY_AUDIO_SETTINGS"
+			],
+			"package": "com.anonymous.mytavusmobileapp"
+		},
+		"web": {
+			"bundler": "metro",
+			"output": "static",
+			"favicon": "./assets/images/favicon.png"
+		},
+		"plugins": [
+			[
+				"@daily-co/config-plugin-rn-daily-js",
+				{
+					"enableCamera": true,
+					"enableMicrophone": true,
+					"enableScreenShare": true
+				}
+			],
+			"expo-router"
+		],
+		"experiments": {
+			"typedRoutes": true
+		},
+		"extra": {
+			"router": {},
+			"eas": {
+				"projectId": "d6af491e-a290-476d-bb71-813312e6572c"
+			}
+		},
+		"owner": "elevateadm"
+	}
 }

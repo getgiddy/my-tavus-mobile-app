@@ -39,7 +39,9 @@ const VideoPreview = memo(
 				);
 				if (participant) {
 					setHasVideo(
-						isScreenShare ? !!participant.screen : !!participant.video
+						isScreenShare
+							? participant.tracks?.screenVideo?.state === "playable"
+							: participant.tracks?.video?.state === "playable"
 					);
 				}
 			};
@@ -57,9 +59,16 @@ const VideoPreview = memo(
 		return (
 			<View style={styles.previewVideoContainer}>
 				<DailyMediaView
-					sessionId={sessionId}
-					videoTrack={isScreenShare ? "screenVideo" : "video"}
-					audioTrack="audio"
+					videoTrack={
+						isScreenShare
+							? callObject?.participants()[sessionId]?.tracks?.screenVideo
+									?.track ?? null
+							: callObject?.participants()[sessionId]?.tracks?.video?.track ??
+							  null
+					}
+					audioTrack={
+						callObject?.participants()[sessionId]?.tracks?.audio?.track ?? null
+					}
 					mirror={!isScreenShare}
 					style={styles.previewVideo}
 				/>
@@ -98,7 +107,9 @@ const PreviewVideos = memo(() => {
 
 	return (
 		<View style={styles.selfViewContainer}>
-			{isScreenSharing && replicaId && <VideoPreview sessionId={replicaId} />}
+			{!!isScreenSharing && !!replicaId && (
+				<VideoPreview sessionId={replicaId} />
+			)}
 			{localSessionId && <VideoPreview sessionId={localSessionId} />}
 		</View>
 	);
@@ -106,7 +117,7 @@ const PreviewVideos = memo(() => {
 
 PreviewVideos.displayName = "PreviewVideos";
 
-const MainVideo = memo(() => {
+const MainVideoComponent = () => {
 	const replicaIds = useReplicaIDs();
 	const { callObject } = useDailyContext();
 	const { isScreenSharing } = useLocalScreenshare();
@@ -122,14 +133,13 @@ const MainVideo = memo(() => {
 			if (localParticipant) {
 				setLocalSessionId(localParticipant.session_id);
 			}
-
 			if (replicaId) {
 				const participants = callObject.participants();
 				const replica = Object.values(participants).find(
 					(p) => p.session_id === replicaId
 				);
 				if (replica) {
-					setHasVideo(!!replica.video);
+					setHasVideo(replica.tracks?.video?.state === "playable");
 				}
 			}
 		};
@@ -156,34 +166,64 @@ const MainVideo = memo(() => {
 		isScreenSharing && localSessionId ? localSessionId : replicaId;
 	const isDisplayingScreenShare = isScreenSharing && localSessionId;
 
+	// Get the actual video/audio track objects
+	const participants = callObject?.participants() || {};
+	const participant = Object.values(participants).find(
+		(p: any) => p.session_id === displaySessionId
+	);
+	let videoTrack = null;
+	let audioTrack = null;
+	if (
+		participant &&
+		typeof participant === "object" &&
+		"tracks" in participant &&
+		participant.tracks
+	) {
+		const tracks = participant.tracks as {
+			screenVideo?: { track?: any };
+			video?: { track?: any };
+			audio?: { track?: any };
+		};
+		if (isDisplayingScreenShare) {
+			videoTrack = tracks.screenVideo?.track ?? null;
+		} else {
+			videoTrack = tracks.video?.track ?? null;
+		}
+		audioTrack = tracks.audio?.track ?? null;
+	}
+
+	// Only apply hidden style if hasVideo is false
+	const mainVideoStyle = hasVideo
+		? styles.mainVideo
+		: { ...styles.mainVideo, ...styles.mainVideoHidden };
+
 	return (
 		<View style={styles.mainVideoContainer}>
 			<DailyMediaView
-				sessionId={displaySessionId}
-				videoTrack={isDisplayingScreenShare ? "screenVideo" : "video"}
-				audioTrack="audio"
+				videoTrack={videoTrack}
+				audioTrack={audioTrack}
 				mirror={false}
-				style={[styles.mainVideo, !hasVideo && styles.mainVideoHidden]}
+				style={mainVideoStyle}
 				zOrder={1}
 			/>
 		</View>
 	);
-});
+};
 
+const MainVideo = memo(MainVideoComponent);
 MainVideo.displayName = "MainVideo";
 
 export const Conversation = memo(
 	({ onLeave, conversationUrl }: ConversationProps) => {
 		const { joinCall, leaveCall } = useCVICall();
 		const { callObject } = useDailyContext();
-		const [meetingState, setMeetingState] = useState<string>("new");
+		// Removed unused meetingState variable
 		const [hasError, setHasError] = useState(false);
 
 		useEffect(() => {
 			if (!callObject) return;
 
 			const handleMeetingStateChange = (event: any) => {
-				setMeetingState(event.state);
 				if (event.state === "error") {
 					setHasError(true);
 					Alert.alert("Error", "Failed to join the call. Please try again.");
@@ -191,10 +231,13 @@ export const Conversation = memo(
 				}
 			};
 
-			callObject.on("meeting-state-changed", handleMeetingStateChange);
+			callObject.on("meeting-session-state-updated", handleMeetingStateChange);
 
 			return () => {
-				callObject.off("meeting-state-changed", handleMeetingStateChange);
+				callObject.off(
+					"meeting-session-state-updated",
+					handleMeetingStateChange
+				);
 			};
 		}, [callObject, onLeave]);
 
